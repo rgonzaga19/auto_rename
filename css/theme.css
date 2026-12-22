@@ -1,0 +1,484 @@
+/* ============================================================
+   Shared theme for every Beabots window (dashboard, CF2, Upload
+   SOA, Settings, About). Two palettes — dark ("night ops") and
+   light ("daylight ops") — are each their own considered design,
+   not a mechanical inversion of each other. Every other file
+   reads color only through these custom properties, so retuning
+   a palette here retunes the whole app.
+   ============================================================ */
+
+:root {
+  /* ---- Dark theme (default) ---- */
+  --bg-dark: #0D1422;
+  --bg-base: #111B2B;
+  --bg-panel: #182438;
+  --bg-card: #202F46;
+  --border: #34445D;
+  --accent: #2dd4bf;
+  --accent2: #14b8a6;
+  --accent-ink: #0D1422;
+  --accent-soft: rgba(45, 212, 191, 0.12);
+  --accent-soft-strong: rgba(45, 212, 191, 0.22);
+  --success: #34d399;
+  --warning: #fbbf24;
+  --error: #f87171;
+  --text-pri: #eef2f6;
+  --text-sec: #A4B1C3;
+
+  /* Elevation is mostly a light-mode concern (see below); dark mode
+     keeps this minimal so panels don't look muddy against a near-
+     black page. */
+  --shadow-sm: 0 1px 3px rgba(2, 8, 18, 0.38);
+  --shadow-md: 0 8px 24px rgba(2, 8, 18, 0.46);
+  --window-edge: none;
+  --window-frame: transparent;
+
+  --font-ui: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+}
+
+/* ---- Light theme ("daylight ops") ----
+   A palette of its own: soft cool-white surfaces, a deeper teal
+   (needs the extra saturation/contrast to read on white), and real
+   shadows standing in for the glow/contrast dark mode gets for free
+   against a near-black background. */
+html[data-theme="light"] {
+  --bg-dark: #f5f7fb;
+  --bg-base: #f5f7fb;
+  --bg-panel: #ffffff;
+  --bg-card: #eef2f8;
+  --border: #dde3ec;
+  --accent: #0d9488;
+  --accent2: #0f766e;
+  --accent-ink: #101828;
+  --accent-soft: rgba(13, 148, 136, 0.08);
+  --accent-soft-strong: rgba(13, 148, 136, 0.14);
+  --success: #059669;
+  --warning: #b45309;
+  --error: #dc2626;
+  --text-pri: #101828;
+  --text-sec: #5b6b82;
+
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05), 0 1px 3px rgba(16, 24, 40, 0.06);
+  --shadow-md: 0 8px 20px rgba(16, 24, 40, 0.08), 0 2px 6px rgba(16, 24, 40, 0.05);
+  --window-edge: none;
+  --window-frame: transparent;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: transparent;
+  color: var(--text-pri);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow: hidden;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: var(--font-ui);
+}
+
+body::before {
+  display: none;
+}
+
+/* ---------- Scrollbars (styled to match the theme instead of the
+   OS default, which reads jarring against a colored panel) ---------- */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background-color: var(--border);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--text-sec);
+}
+
+/* Whole-window shell. Rounded, and clipped with overflow:hidden — the
+   titlebar buttons in the top corners get naturally clipped into soft
+   corners as a side effect, no extra markup needed. */
+.app-window {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  border-radius: 0;
+  background: var(--bg-dark);
+}
+
+.app-window::after {
+  display: none;
+}
+
+.app-window.no-glow::after {
+  box-shadow: none;
+}
+
+.titlebar {
+  display: none;
+}
+
+.titlebar .icon {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: bold;
+  padding: 0 4px 0 12px;
+}
+.titlebar .icon img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  display: block;
+}
+
+.page-header .glyph img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  display: block;
+}
+
+.titlebar .title {
+  font-family: var(--font-ui);
+  color: var(--text-sec);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+}
+
+.titlebar .spacer {
+  flex: 1;
+}
+
+.titlebar-btn#btnThemeToggle {
+  font-size: 13px;
+}
+
+/* ---------- Buttons ---------- */
+.cyber-btn {
+  -webkit-app-region: no-drag;
+  background: var(--bg-card);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  letter-spacing: 0.2px;
+  font-weight: 600;
+  padding: 8px 18px;
+  cursor: pointer;
+  border-radius: var(--radius-md);
+  transition: background-color 0.15s ease, transform 0.06s ease;
+}
+
+.cyber-btn:hover {
+  background: var(--accent-soft);
+}
+
+.cyber-btn:active {
+  transform: translateY(1px);
+}
+
+.cyber-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.cyber-btn.danger {
+  color: var(--error);
+  border-color: var(--error);
+}
+
+.cyber-btn.danger:hover {
+  background: color-mix(in srgb, var(--error) 12%, transparent);
+}
+
+/* Solid accent action button ("Start Automation", "Upload Excel File", etc.) */
+.solid-btn {
+  -webkit-app-region: no-drag;
+  background: var(--accent);
+  color: var(--bg-dark);
+  border: none;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  letter-spacing: 0.2px;
+  font-weight: 700;
+  padding: 9px 14px;
+  cursor: pointer;
+  border-radius: var(--radius-md);
+  transition: background-color 0.15s ease, transform 0.06s ease;
+}
+
+.solid-btn:hover {
+  background: var(--accent2);
+}
+
+.solid-btn:active {
+  transform: translateY(1px);
+}
+
+.solid-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+.cyber-btn:focus-visible,
+.solid-btn:focus-visible,
+.titlebar-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Section labels ---------- */
+.section-label {
+  display: flex;
+  align-items: center;
+  padding: 10px 14px 2px 14px;
+}
+
+.section-label span {
+  font-family: var(--font-ui);
+  color: var(--accent);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  white-space: nowrap;
+}
+
+/* ---------- Panels / cards ---------- */
+.panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+textarea, input[type="text"], input[type="password"] {
+  background: var(--bg-card);
+  color: var(--text-pri);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.5;
+  padding: 8px 10px;
+  outline: none;
+  user-select: text;
+  transition: box-shadow 0.12s ease, border-color 0.12s ease;
+}
+
+textarea:focus, input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.text-sec {
+  color: var(--text-sec);
+}
+
+.text-small {
+  font-size: 11px;
+}
+
+/* ---------- Log viewer ---------- */
+.log-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  line-height: 1.7;
+  padding: 12px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  user-select: text;
+  color: var(--text-pri);
+  scrollbar-color: var(--border) transparent;
+}
+
+.log-line.INFO { color: var(--text-pri); }
+.log-line.SUCCESS { color: var(--success); }
+.log-line.WARNING { color: var(--warning); }
+.log-line.ERROR { color: var(--error); }
+.log-line.DIM { color: var(--text-sec); }
+
+/* Automation output stays legible when pages use their own log containers. */
+html[data-theme="light"] .log-box,
+html[data-theme="light"] .logs,
+html[data-theme="light"] #log {
+  color: #263247;
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+html[data-theme="light"] .log-line.INFO,
+html[data-theme="light"] .logs > div:not(.SUCCESS):not(.WARNING):not(.ERROR) { color: #263247; }
+html[data-theme="light"] .log-line.SUCCESS,
+html[data-theme="light"] .logs > div.SUCCESS { color: #067647; }
+html[data-theme="light"] .log-line.WARNING,
+html[data-theme="light"] .logs > div.WARNING { color: #92400e; }
+html[data-theme="light"] .log-line.ERROR,
+html[data-theme="light"] .logs > div.ERROR,
+html[data-theme="light"] .log-line.err { color: #b42318; }
+html[data-theme="light"] .log-line.DIM,
+html[data-theme="light"] .log-empty { color: #526176; }
+
+/* Automation logs keep a black terminal surface in both color themes. */
+.automation-log {
+  color:#e5e7eb !important;
+  background:#000 !important;
+  border-color:#303846 !important;
+  scrollbar-color:#596273 #000;
+}
+.automation-log .log-line.INFO,
+.automation-log > div:not(.SUCCESS):not(.WARNING):not(.ERROR):not(.err):not(.log-empty) { color:#e5e7eb !important; }
+.automation-log .log-line.SUCCESS,
+.automation-log > div.SUCCESS { color:#4ade80 !important; }
+.automation-log .log-line.WARNING,
+.automation-log > div.WARNING { color:#fbbf24 !important; }
+.automation-log .log-line.ERROR,
+.automation-log .log-line.err,
+.automation-log > div.ERROR,
+.automation-log > div.err { color:#ff6b6b !important; }
+.automation-log .log-line.DIM,
+.automation-log .log-empty,
+.automation-log:empty::before { color:#a1a1aa !important; }
+
+/* ---------- Status dot ---------- */
+.status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--text-sec);
+  display: inline-block;
+}
+
+.status-dot.running {
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.status-dot.done {
+  background: var(--success);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 20%, transparent);
+}
+.status-dot.error {
+  background: var(--error);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--error) 20%, transparent);
+}
+
+/* ---------- Progress bar ---------- */
+.progress-track {
+  height: 4px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 30%;
+  background: var(--accent);
+  border-radius: 999px;
+  animation: progress-slide 1.1s linear infinite;
+}
+
+.progress-fill.idle {
+  animation: none;
+  width: 0;
+}
+
+@keyframes progress-slide {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(400%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-fill {
+    animation: none;
+    width: 30%;
+    opacity: 0.6;
+  }
+}
+
+/* ---------- Modal (About / Settings-as-modal, message boxes) ---------- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 12, 20, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.modal-box {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: none;
+  min-width: 320px;
+  max-width: 480px;
+  padding: 22px;
+}
+
+.modal-box h3 {
+  margin: 0 0 12px 0;
+  font-family: var(--font-ui);
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.modal-box p {
+  white-space: pre-wrap;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0 0 16px 0;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* ---------- Subtle border treatment ---------- */
+/* Keep generic outlines subtle without overriding custom dropzone borders. */
+body :not(input):not(select):not(textarea):not(button):not(.side-link.external-link):not(.dropzone) {
+  border-color: color-mix(in srgb, var(--border) 55%, transparent) !important;
+}
